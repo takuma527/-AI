@@ -8,12 +8,13 @@
     "start": "concurrently \"npm run backend:start\" \"npm run frontend:start\"",
     "backend:dev": "cd backend && npm run dev",
     "backend:start": "cd backend && npm start",
-    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:dev": "cd frontend && npm start",
     "frontend:start": "cd frontend && npm run build && serve -s build -p 3000",
     "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
     "test": "cd backend && npm test && cd ../frontend && npm test",
     "build": "cd frontend && npm run build",
-    "db:init": "cd backend && npm run db:init"
+    "db:init": "cd backend && npm run db:init",
+    "start:web": "npm run build && cd backend && npm start"
   },
   "keywords": [
     "excel",

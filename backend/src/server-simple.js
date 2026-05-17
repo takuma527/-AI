@@ -14,6 +14,7 @@ const session = require('express-session');
 const { createServer } = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 const ExcelAI = require('./services/excelAI');
 
 const app = express();
@@ -28,6 +29,8 @@ const io = new Server(server, {
 });
 
 const PORT = process.env.PORT || 5000;
+const frontendBuildPath = path.resolve(__dirname, '../../frontend/build');
+const frontendIndexPath = path.join(frontendBuildPath, 'index.html');
 
 // 🔒 基本セキュリティ設定（UIアクセス用に緩和）
 app.use(helmet({
@@ -472,8 +475,16 @@ app.delete('/api/chat/history', (req, res) => {
 // 静的ファイル配信
 app.use('/static', express.static(path.join(__dirname, 'public')));
 
+if (fs.existsSync(frontendIndexPath)) {
+  app.use(express.static(frontendBuildPath));
+}
+
 // メインWebアプリUI
 app.get('/', (req, res) => {
+  if (fs.existsSync(frontendIndexPath)) {
+    return res.sendFile(frontendIndexPath);
+  }
+
   res.send(`
 <!DOCTYPE html>
 <html lang="ja">
@@ -1450,6 +1461,11 @@ app.get('*', (req, res) => {
     });
   }
   
+  // ビルド済みフロントエンドがある場合、SPAのルーティングに委譲
+  if (fs.existsSync(frontendIndexPath)) {
+    return res.sendFile(frontendIndexPath);
+  }
+
   // 他のパスは全てメインアプリにリダイレクト
   res.redirect('/');
 });
